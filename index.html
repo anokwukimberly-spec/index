@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WanderLuxe · tour packages & gallery</title>
+    <!-- Tailwind via CDN + a touch of custom style -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for subtle icons (optional but nice) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* smooth image scaling & gallery hover effect */
+        .gallery-grid img {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .gallery-grid img:hover {
+            transform: scale(1.02);
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.15), 0 8px 10px -6px rgba(0,0,0,0.1);
+        }
+        /* simple fade for modal if needed (kept minimal) */
+        .modal-bg {
+            background-color: rgba(0,0,0,0.6);
+            backdrop-filter: blur(3px);
+        }
+        /* active nav simulation (just for demo) */
+        .nav-link.active {
+            font-weight: 600;
+            border-bottom: 2px solid #f59e0b;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans antialiased">
+
+<!-- ========== HEADER (common to both pages) ========== -->
+<header class="bg-white shadow-sm sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
+        <!-- logo / brand -->
+        <div class="flex items-center space-x-2">
+            <i class="fa-solid fa-compass text-2xl text-amber-500"></i>
+            <span class="font-bold text-xl text-gray-800">Wander<span class="text-amber-500">Luxe</span></span>
+        </div>
+        <!-- navigation (two pages: packages / gallery) -->
+        <nav class="flex space-x-8 text-gray-700 font-medium">
+            <a href="#" class="nav-link py-1 border-b-2 border-amber-400 text-gray-900" id="nav-packages">Tour packages</a>
+            <a href="#" class="nav-link py-1 text-gray-600 hover:text-amber-600 transition" id="nav-gallery">Gallery</a>
+        </nav>
+        <!-- dummy user menu (decorative) -->
+        <div class="flex items-center space-x-3">
+            <i class="fa-regular fa-heart text-gray-500 text-xl hidden sm:block"></i>
+            <div class="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center text-amber-700 font-semibold">JD</div>
+        </div>
+    </div>
+</header>
+
+<!-- main container: two "pages" toggled by javascript -->
+<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- ===== TOUR PACKAGE PAGE (visible by default) ===== -->
+    <section id="tour-packages-page" class="block">
+        <!-- page heading + filter bar (simple) -->
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+            <h1 class="text-3xl font-bold text-gray-800">✨ Top tour packages</h1>
+            <div class="flex bg-white rounded-full shadow-sm border border-gray-200 p-1">
+                <button class="px-5 py-2 rounded-full text-sm font-medium bg-amber-400 text-white" id="filter-all">All</button>
+                <button class="px-5 py-2 rounded-full text-sm font-medium text-gray-600 hover:text-amber-600" id="filter-beach">Beach</button>
+                <button class="px-5 py-2 rounded-full text-sm font-medium text-gray-600 hover:text-amber-600" id="filter-mountain">Mountain</button>
+                <button class="px-5 py-2 rounded-full text-sm font-medium text-gray-600 hover:text-amber-600" id="filter-city">City</button>
+            </div>
+        </div>
+
+        <!-- tour package grid (cards) - 8 items, exactly like booking.com style, each with image, badge, desc, price -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" id="package-container">
+            <!-- cards will be dynamically injected by JS, but we write static fallback and then enhance -->
+        </div>
+        <!-- message for no results (hidden by default) -->
+        <div id="no-package-message" class="text-center py-16 hidden">
+            <i class="fa-regular fa-face-frown text-5xl text-gray-300 mb-3"></i>
+            <p class="text-gray-500 text-xl">No packages match the filter</p>
+        </div>
+    </section>
+
+    <!-- ===== GALLERY PAGE (hidden by default) ===== -->
+    <section id="gallery-page" class="hidden">
+        <!-- gallery header + layout switcher -->
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+            <h1 class="text-3xl font-bold text-gray-800">📸 Travel moments</h1>
+            <div class="flex gap-2">
+                <button class="p-2 border rounded-lg bg-white text-amber-500 border-amber-300" id="grid-view-btn"><i class="fa-solid fa-grid-2"></i> Grid</button>
+                <button class="p-2 border rounded-lg bg-white text-gray-600 border-gray-300" id="list-view-btn"><i class="fa-solid fa-list"></i> List</button>
+            </div>
+        </div>
+
+        <!-- gallery container (grid by default) -->
+        <div id="gallery-container" class="gallery-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 auto-rows-max">
+            <!-- images will be inserted via JS (12 items) -->
+        </div>
+
+        <!-- lightbox / modal (simple) -->
+        <div id="lightbox-modal" class="fixed inset-0 modal-bg hidden items-center justify-center z-50">
+            <div class="relative bg-white rounded-xl max-w-3xl max-h-[90vh] overflow-hidden shadow-2xl">
+                <img id="lightbox-img" src="" alt="expanded view" class="w-full h-auto max-h-[70vh] object-contain">
+                <button class="absolute top-3 right-3 bg-white/80 hover:bg-white rounded-full p-2 text-gray-700" id="close-lightbox"><i class="fa-solid fa-xmark text-xl"></i></button>
+                <p id="lightbox-caption" class="p-3 text-center text-gray-700 bg-white/90 font-medium"></p>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- ========== FOOTER (simple) ========== -->
+<footer class="bg-white border-t mt-12 py-6 text-sm text-gray-500 text-center">
+    <p>🏝️ class project · travel & tourism UI · two pages (tour packages & gallery) · inspired by booking.com</p>
+</footer>
+
+<script>
+    (function() {
+        // ---------- DATA FOR TOUR PACKAGES (8 items) ----------
+        const packages = [
+            { id:1, name:'Maldives Escape', category:'beach', price:'$1,299', img:'https://images.unsplash.com/photo-1514282401047-d79a71a590e8?w=500&auto=format', badge:'🌊 bestseller', desc:'4 nights, overwater villa' },
+            { id:2, name:'Swiss Alps trek', category:'mountain', price:'$899', img:'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=500&auto=format', badge:'⛰️ top rated', desc:'6 days · guided hiking' },
+            { id:3, name:'Tokyo explorer', category:'city', price:'$1,090', img:'https://images.unsplash.com/photo-1503899036084-c55cdd92da26?w=500&auto=format', badge:'🍣 exclusive', desc:'5 nights + city pass' },
+            { id:4, name:'Santorini view', category:'beach', price:'$1,549', img:'https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?w=500&auto=format', badge:'☀️ romantic', desc:'sunset caldera suite' },
+            { id:5, name:'Banff canoe', category:'mountain', price:'$799', img:'https://images.unsplash.com/photo-1503785640985-f62e3aeee448?w=500&auto=format', badge:'🇨🇦 lake life', desc:'3 days, canoe & camp' },
+            { id:6, name:'Rome in style', category:'city', price:'$1,120', img:'https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=500&auto=format', badge:'🍝 pasta tour', desc:'colosseum & vatican' },
+            { id:7, name:'Phuket retreat', category:'beach', price:'$679', img:'https://images.unsplash.com/photo-1589394815804-964ed0be2eb5?w=500&auto=format', badge:'🐘 elephant care', desc:'4 star resort, Thai spa' },
+            { id:8, name:'NYC adventure', category:'city', price:'$1,450', img:'https://images.unsplash.com/photo-1485871981521-5b1fd3805eee?w=500&auto=format', badge:'🗽 broadway', desc:'5 nights, manhattan' }
+        ];
+
+        // ---------- GALLERY IMAGES (12 items) with unsplash travel-themed ----------
+        const galleryItems = [
+            { url:'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=500&auto=format', caption:'Beach paradise' },
+            { url:'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=500&auto=format', caption:'Forest hiking' },
+            { url:'https://images.unsplash.com/photo-1530789253388-582c481c54b0?w=500&auto=format', caption:'Hot air balloon' },
+            { url:'https://images.unsplash.com/photo-1516483638261-f4dbaf036963?w=500&auto=format', caption:'Italian coast' },
+            { url:'https://images.unsplash.com/photo-1523906834658-6e24ef2386f9?w=500&auto=format', caption:'Venice canal' },
+            { url:'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=500&auto=format', caption:'Mountain sunrise' },
+            { url:'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=500&auto=format', caption:'Beach lounging' },
+            { url:'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=500&auto=format', caption:'Temple in Asia' },
+            { url:'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=500&auto=format', caption:'Paris street' },
+            { url:'https://images.unsplash.com/photo-1519046904884-53103b34b689?w=500&auto=format', caption:'Santorini' },
+            { url:'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=500&auto=format', caption:'Traveler' },
+            { url:'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=500&auto=format', caption:'Lake view' }
+        ];
+
+        // ----- DOM elements -----
+        const packagesPage = document.getElementById('tour-packages-page');
+        const galleryPage = document.getElementById('gallery-page');
+        const navPackages = document.getElementById('nav-packages');
+        const navGallery = document.getElementById('nav-gallery');
+        const packageContainer = document.getElementById('package-container');
+        const noPackageMsg = document.getElementById('no-package-message');
+        const filterAll = document.getElementById('filter-all');
+        const filterBeach = document.getElementById('filter-beach');
+        const filterMountain = document.getElementById('filter-mountain');
+        const filterCity = document.getElementById('filter-city');
+        const galleryContainer = document.getElementById('gallery-container');
+        const gridViewBtn = document.getElementById('grid-view-btn');
+        const listViewBtn = document.getElementById('list-view-btn');
+        const lightboxModal = document.getElementById('lightbox-modal');
+        const lightboxImg = document.getElementById('lightbox-img');
+        const lightboxCaption = document.getElementById('lightbox-caption');
+        const closeLightbox = document.getElementById('close-lightbox');
+
+        // ---- render packages (accepts category filter: 'all' or specific) ----
+        function renderPackages(category = 'all') {
+            const filtered = category === 'all' ? packages : packages.filter(p => p.category === category);
+            if (filtered.length === 0) {
+                packageContainer.innerHTML = '';
+                noPackageMsg.classList.remove('hidden');
+            } else {
+                noPackageMsg.classList.add('hidden');
+                let htmlStr = '';
+                filtered.forEach(p => {
+                    htmlStr += `
+                        <div class="bg-white rounded-2xl shadow-md hover:shadow-xl transition overflow-hidden border border-gray-100 flex flex-col">
+                            <div class="relative h-40 overflow-hidden">
+                                <img src="${p.img}" alt="${p.name}" class="w-full h-full object-cover">
+                                <span class="absolute top-2 left-2 bg-white/80 backdrop-blur-sm text-xs font-semibold px-2 py-1 rounded-full shadow-sm">${p.badge}</span>
+                                <span class="absolute top-2 right-2 bg-amber-400 text-white text-xs font-bold px-2 py-1 rounded-full">${p.price}</span>
+                            </div>
+                            <div class="p-4 flex-1">
+                                <h3 class="font-bold text-gray-800 text-lg mb-1">${p.name}</h3>
+                                <p class="text-sm text-gray-500 flex items-center gap-1"><i class="fa-regular fa-clock"></i> ${p.desc}</p>
+                                <div class="mt-3 flex items-center justify-between">
+                                    <span class="text-amber-500 font-semibold">${p.price}</span>
+                                    <button class="text-sm bg-amber-50 hover:bg-amber-100 text-amber-700 px-3 py-1 rounded-full transition">view deal</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                packageContainer.innerHTML = htmlStr;
+            }
+            // update active filter button style
+            [filterAll, filterBeach, filterMountain, filterCity].forEach(btn => {
+                btn.classList.remove('bg-amber-400', 'text-white');
+                btn.classList.add('text-gray-600', 'hover:text-amber-600');
+            });
+            if (category === 'all') filterAll.classList.add('bg-amber-400', 'text-white');
+            else if (category === 'beach') filterBeach.classList.add('bg-amber-400', 'text-white');
+            else if (category === 'mountain') filterMountain.classList.add('bg-amber-400', 'text-white');
+            else if (category === 'city') filterCity.classList.add('bg-amber-400', 'text-white');
+        }
+
+        // ---- render gallery (grid vs list) ----
+        function renderGallery(layout = 'grid') {
+            let itemsHtml = '';
+            galleryItems.forEach((item, index) => {
+                if (layout === 'grid') {
+                    itemsHtml += `
+                        <div class="rounded-xl overflow-hidden shadow-md cursor-pointer gallery-item" data-index="${index}">
+                            <img src="${item.url}" alt="${item.caption}" class="w-full h-48 object-cover">
+                            <div class="p-2 bg-white text-sm font-medium text-gray-700">${item.caption}</div>
+                        </div>
+                    `;
+                } else {
+                    // list layout: horizontal card, full width
+                    itemsHtml += `
+                        <div class="flex bg-white rounded-xl shadow-sm overflow-hidden cursor-pointer gallery-item" data-index="${index}">
+                            <img src="${item.url}" alt="${item.caption}" class="w-32 h-24 object-cover">
+                            <div class="p-3 flex-1 flex items-center justify-between">
+                                <span class="font-medium text-gray-700">${item.caption}</span>
+                                <i class="fa-regular fa-eye text-amber-500"></i>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+            galleryContainer.innerHTML = itemsHtml;
+            // attach click event to each gallery item (lightbox)
+            document.querySelectorAll('.gallery-item').forEach(el => {
+                el.addEventListener('click', (e) => {
+                    const idx = el.dataset.index;
+                    if (idx !== undefined) {
+                        const item = galleryItems[idx];
+                        lightboxImg.src = item.url;
+                        lightboxCaption.innerText = item.caption;
+                        lightboxModal.classList.remove('hidden');
+                        lightboxModal.classList.add('flex');
+                    }
+                });
+            });
+            // toggle button styles
+            if (layout === 'grid') {
+                gridViewBtn.classList.add('bg-amber-400', 'text-white', 'border-amber-400');
+                gridViewBtn.classList.remove('text-gray-600', 'border-gray-300');
+                listViewBtn.classList.remove('bg-amber-400', 'text-white', 'border-amber-400');
+                listViewBtn.classList.add('text-gray-600', 'border-gray-300');
+                galleryContainer.className = 'gallery-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 auto-rows-max';
+            } else {
+                listViewBtn.classList.add('bg-amber-400', 'text-white', 'border-amber-400');
+                listViewBtn.classList.remove('text-gray-600', 'border-gray-300');
+                gridViewBtn.classList.remove('bg-amber-400', 'text-white', 'border-amber-400');
+                gridViewBtn.classList.add('text-gray-600', 'border-gray-300');
+                galleryContainer.className = 'gallery-grid grid grid-cols-1 gap-3';
+            }
+        }
+
+        // ---- page switching ----
+        function showPackages() {
+            packagesPage.classList.remove('hidden');
+            galleryPage.classList.add('hidden');
+            navPackages.classList.add('border-amber-400', 'text-gray-900');
+            navPackages.classList.remove('text-gray-600');
+            navGallery.classList.remove('border-amber-400', 'text-gray-900');
+            navGallery.classList.add('text-gray-600');
+        }
+
+        function showGallery() {
+            packagesPage.classList.add('hidden');
+            galleryPage.classList.remove('hidden');
+            navGallery.classList.add('border-amber-400', 'text-gray-900');
+            navGallery.classList.remove('text-gray-600');
+            navPackages.classList.remove('border-amber-400', 'text-gray-900');
+            navPackages.classList.add('text-gray-600');
+        }
+
+        // ---- event listeners ----
+        navPackages.addEventListener('click', (e) => { e.preventDefault(); showPackages(); });
+        navGallery.addEventListener('click', (e) => { e.preventDefault(); showGallery(); renderGallery('grid'); }); // default grid
+
+        filterAll.addEventListener('click', () => renderPackages('all'));
+        filterBeach.addEventListener('click', () => renderPackages('beach'));
+        filterMountain.addEventListener('click', () => renderPackages('mountain'));
+        filterCity.addEventListener('click', () => renderPackages('city'));
+
+        gridViewBtn.addEventListener('click', () => renderGallery('grid'));
+        listViewBtn.addEventListener('click', () => renderGallery('list'));
+
+        closeLightbox.addEventListener('click', () => {
+            lightboxModal.classList.add('hidden');
+            lightboxModal.classList.remove('flex');
+        });
+        lightboxModal.addEventListener('click', (e) => {
+            if (e.target === lightboxModal) {
+                lightboxModal.classList.add('hidden');
+                lightboxModal.classList.remove('flex');
+            }
+        });
+
+        // initial render
+        renderPackages('all');
+        renderGallery('grid');   // pre-render gallery but hidden until navigation
+
+        // pre-highlight packages page on load
+        showPackages();
+
+        // (bonus: close lightbox with escape)
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !lightboxModal.classList.contains('hidden')) {
+                lightboxModal.classList.add('hidden');
+                lightboxModal.classList.remove('flex');
+            }
+        });
+    })();
+</script>
+<!-- subtle: make sure all images have alt and layout is stable -->
+</body>
+</html>
