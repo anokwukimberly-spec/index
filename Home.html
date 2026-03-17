@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WanderLuxe · tour packages & gallery</title>
+    <!-- Font Awesome 6 (free) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+        }
+
+        body {
+            background-color: #faf9f6;
+            overflow-x: hidden;
+        }
+
+        /* ---- navigation ---- */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.2rem 5%;
+            background: rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 50;
+            transition: 0.3s;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo i {
+            font-size: 2rem;
+            color: #ffd966;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.2));
+        }
+
+        .logo span {
+            font-size: 1.8rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            color: white;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.5);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: white;
+            font-weight: 500;
+            font-size: 1.1rem;
+            transition: 0.2s;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            padding-bottom: 6px;
+            border-bottom: 2px solid transparent;
+        }
+
+        .nav-links a:hover {
+            border-bottom-color: #ffd966;
+            color: #ffefc0;
+        }
+
+        .hamburger {
+            display: none;
+            color: white;
+            font-size: 1.8rem;
+            cursor: pointer;
+        }
+
+        /* ---- hero + video background ---- */
+        .hero {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+            overflow: hidden;
+        }
+
+        #bg-video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -1;
+            filter: brightness(0.7) saturate(1.1);
+        }
+
+        .hero-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, rgba(0,40,70,0.3) 0%, rgba(20,60,90,0.5) 100%);
+            z-index: 0;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 1000px;
+            padding: 2rem;
+            animation: fadeUp 1.2s ease;
+        }
+
+        .hero-content h1 {
+            font-size: clamp(2.8rem, 10vw, 5.5rem);
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            line-height: 1.1;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+
+        .hero-content h1 span {
+            color: #ffd966;
+            display: block;
+            font-size: clamp(1.6rem, 4vw, 2.5rem);
+            font-weight: 400;
+            letter-spacing: 6px;
+            margin-top: 10px;
+            text-transform: uppercase;
+        }
+
+        .hero-content p {
+            font-size: 1.3rem;
+            margin: 1.8rem 0 2.5rem;
+            font-weight: 300;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .cta-btn {
+            background: #ffb347;
+            background: linear-gradient(145deg, #ffb143, #ff8c42);
+            border: none;
+            padding: 1rem 3rem;
+            border-radius: 60px;
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #1e2b37;
+            box-shadow: 0 12px 25px -8px rgba(0,0,0,0.4);
+            cursor: pointer;
+            transition: 0.25s;
+            border: 1px solid rgba(255,255,200,0.4);
+            letter-spacing: 1px;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .cta-btn i {
+            font-size: 1.5rem;
+            transition: transform 0.3s;
+        }
+
+        .cta-btn:hover {
+            background: #ffa23a;
+            background: linear-gradient(145deg, #ffa63f, #ff7e2e);
+            transform: scale(1.06) translateY(-3px);
+            box-shadow: 0 20px 30px -5px black;
+        }
+
+        .cta-btn:hover i {
+            transform: translateX(8px);
+        }
+
+        /* ---- destinations / featured ---- */
+        .featured-section {
+            padding: 5rem 8%;
+            background: #ffffff;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 3.5rem;
+        }
+
+        .section-header h2 {
+            font-size: 2.8rem;
+            font-weight: 300;
+            color: #1e3c4f;
+            letter-spacing: 1px;
+        }
+
+        .section-header h2 strong {
+            font-weight: 700;
+            color: #e67e22;
+            border-bottom: 4px solid #ffd966;
+            padding-bottom: 5px;
+        }
+
+        .section-header p {
+            font-size: 1.2rem;
+            color: #5d6f7c;
+            margin-top: 0.8rem;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 2.2rem;
+        }
+
+        .destination-card {
+            background: white;
+            border-radius: 28px;
+            overflow: hidden;
+            box-shadow: 0 20px 30px -12px rgba(0, 30, 50, 0.15);
+            transition: 0.25s ease;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+            border: 1px solid rgba(230, 230, 245, 0.6);
+        }
+
+        .destination-card:hover {
+            transform: translateY(-16px);
+            box-shadow: 0 35px 45px -15px #1e3c4f66;
+        }
+
+        .card-img {
+            height: 220px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            display: flex;
+            align-items: flex-end;
+            padding: 1rem;
+        }
+
+        .card-img .price-tag {
+            background: #ffd966;
+            color: #1e2f3a;
+            font-weight: 700;
+            padding: 0.3rem 1.1rem;
+            border-radius: 40px;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 12px black(0,0,0,0.2);
+            border: 1px solid white;
+        }
+
+        .card-info {
+            padding: 1.7rem 1.5rem 1.9rem;
+        }
+
+        .card-info h3 {
+            font-size: 1.8rem;
+            margin-bottom: 0.3rem;
+            color: #0f2c3b;
+        }
+
+        .card-info .location {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #e67e22;
+            margin-bottom: 0.8rem;
+            font-weight: 500;
+        }
+
+        .card-info p {
+            color: #3f5563;
+            line-height: 1.5;
+        }
+
+        /* ---- services / why choose us ---- */
+        .services {
+            background: #f0f7fa;
+            padding: 5rem 8%;
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 2.5rem;
+            margin-top: 2rem;
+        }
+
+        .service-item {
+            text-align: center;
+            background: rgba(255,255,255,0.75);
+            backdrop-filter: blur(4px);
+            padding: 2.2rem 1.5rem;
+            border-radius: 36px;
+            transition: 0.2s;
+            border: 1px solid white;
+        }
+
+        .service-item:hover {
+            background: white;
+            box-shadow: 0 15px 30px #b0d0dd70;
+        }
+
+        .service-item i {
+            font-size: 3.2rem;
+            background: linear-gradient(135deg, #255c77, #1e9bbf);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 1rem;
+        }
+
+        .service-item h4 {
+            font-size: 1.7rem;
+            font-weight: 500;
+            color: #154457;
+        }
+
+        .service-item p {
+            color: #2d5a73;
+            margin-top: 0.8rem;
+        }
+
+        /* ---- newsletter ---- */
+        .newsletter {
+            background: linear-gradient(120deg, #0a3142, #154152);
+            padding: 4rem 5%;
+            text-align: center;
+            color: white;
+        }
+
+        .newsletter h3 {
+            font-size: 2.5rem;
+            font-weight: 300;
+        }
+
+        .newsletter h3 strong {
+            color: #ffbc6c;
+            font-weight: 600;
+        }
+
+        .newsletter-form {
+            max-width: 600px;
+            margin: 2rem auto 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .newsletter-form input {
+            flex: 1 1 250px;
+            padding: 1rem 1.8rem;
+            border: none;
+            border-radius: 60px;
+            font-size: 1.1rem;
+            outline: 2px solid transparent;
+            transition: 0.2s;
+        }
+
+        .newsletter-form input:focus {
+            outline: 2px solid #ffb347;
+        }
+
+        .newsletter-form button {
+            background: #ffb347;
+            border: none;
+            border-radius: 60px;
+            padding: 1rem 2.5rem;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #102a36;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid #ffe6b8;
+        }
+
+        .newsletter-form button:hover {
+            background: #ffa01c;
+            transform: scale(1.02);
+        }
+
+        /* ---- footer ---- */
+        .footer {
+            background: #0c2633;
+            color: #ccdde9;
+            padding: 3rem 8% 1.5rem;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 2.5rem;
+        }
+
+        .footer-col p {
+            margin: 1rem 0;
+            line-height: 1.6;
+        }
+
+        .footer-col .social {
+            display: flex;
+            gap: 1.2rem;
+            margin-top: 1rem;
+        }
+
+        .social a {
+            color: white;
+            background: #25556b;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+            text-decoration: none;
+        }
+
+        .social a:hover {
+            background: #ff9f4b;
+            color: #0b202b;
+        }
+
+        .footer-bottom {
+            border-top: 1px solid #345f72;
+            margin-top: 3rem;
+            padding-top: 2rem;
+            text-align: center;
+            font-size: 0.95rem;
+        }
+
+        /* animation */
+        @keyframes fadeUp {
+            0% { opacity: 0; transform: translateY(30px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        /* responsiveness */
+        @media (max-width: 800px) {
+            .nav-links {
+                display: none;
+            }
+            .hamburger {
+                display: block;
+            }
+            .hero-content h1 {
+                font-size: 3.8rem;
+            }
+            .section-header h2 {
+                font-size: 2.2rem;
+            }
+        }
+
+        @media (max-width: 550px) {
+            .navbar {
+                padding: 1rem 5%;
+            }
+            .logo span {
+                font-size: 1.4rem;
+            }
+            .hero-content p {
+                font-size: 1.1rem;
+            }
+            .cta-btn {
+                padding: 0.8rem 2rem;
+                font-size: 1.2rem;
+            }
+        }
+
+        /* dummy video fallback — just a pure decorative video from coverr (free) */
+        /*
+            we use a local reference or a public sample video.
+            If the video fails to load, the background color shows.
+        */
+    </style>
+</head>
+<body>
+    <!-- fixed navigation -->
+    <nav class="navbar">
+        <div class="logo">
+            <i class="fas fa-globe-asia"></i>
+            <span>WanderLens</span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="#">Home</a></li>
+            <li><a href="#">Destinations</a></li>
+            <li><a href="#">Tours</a></li>
+            <li><a href="#">Blog</a></li>
+            <li><a href="#">Contact</a></li>
+        </ul>
+        <div class="hamburger"><i class="fas fa-bars"></i></div>
+    </nav>
+
+    <!-- hero with video background -->
+    <section class="hero">
+        <!-- video from coverr.co (free for commercial use) - beautiful waves / travel mood -->
+        <video autoplay muted loop playsinline id="bg-video" poster="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=2073&auto=format&fit=crop">
+            <source src="https://coverr.co/s3/mp4/Waves-on-the-Seashore.mp4" type="video/mp4">
+            <!-- fallback: if video fails, background image from unsplash (beach) -->
+        </video>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <h1>EXPLORE<br><span>the hidden edges</span></h1>
+            <p>From tropical shores to ancient alleys — we craft journeys that stay with you forever.</p>
+            <button class="cta-btn">
+                <span>Start your trip</span> <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+    </section>
+
+    <!-- featured destinations -->
+    <section class="featured-section">
+        <div class="section-header">
+            <h2><strong>Wander</strong> destinations</h2>
+            <p>Handpicked wonders, all curated for your next escape</p>
+        </div>
+        <div class="card-grid">
+            <!-- card 1 -->
+            <a href="#" class="destination-card">
+                <div class="card-img" style="background-image: linear-gradient(0deg, rgba(0,0,0,0.2), rgba(0,0,0,0.1)), url('https://images.unsplash.com/photo-1502602898657-3e91760cbb34?q=80&w=2073&auto=format&fit=crop');">
+                    <span class="price-tag">✈️ from $899</span>
+                </div>
+                <div class="card-info">
+                    <h3>Paris</h3>
+                    <div class="location"><i class="fas fa-map-pin"></i> France</div>
+                    <p>Romantic Seine, iconic art, and timeless cafés.</p>
+                </div>
+            </a>
+            <!-- card 2 -->
+            <a href="#" class="destination-card">
+                <div class="card-img" style="background-image: linear-gradient(0deg, rgba(0,0,0,0.2), rgba(0,0,0,0.1)), url('https://images.unsplash.com/photo-1537996194471-e657df975ab4?q=80&w=2038&auto=format&fit=crop');">
+                    <span class="price-tag">🏯 from $1240</span>
+                </div>
+                <div class="card-info">
+                    <h3>Kyoto</h3>
+                    <div class="location"><i class="fas fa-map-pin"></i> Japan</div>
+                    <p>Zen gardens, geishas, and thousand-year-old temples.</p>
+                </div>
+            </a>
+            <!-- card 3 -->
+            <a href="#" class="destination-card">
+                <div class="card-img" style="background-image: linear-gradient(0deg, rgba(0,0,0,0.2), rgba(0,0,0,0.1)), url('https://images.unsplash.com/photo-1516483638261-f4dbaf036963?q=80&w=2128&auto=format&fit=crop');">
+                    <span class="price-tag">🏝️ from $750</span>
+                </div>
+                <div class="card-info">
+                    <h3>Amalfi</h3>
+                    <div class="location"><i class="fas fa-map-pin"></i> Italy</div>
+                    <p>Cliffside villages, lemon groves, and turquoise sea.</p>
+                </div>
+            </a>
+            <!-- card 4 -->
+            <a href="#" class="destination-card">
+                <div class="card-img" style="background-image: linear-gradient(0deg, rgba(0,0,0,0.2), rgba(0,0,0,0.1)), url('https://images.unsplash.com/photo-1526392064735-9062b5b8a8b6?q=80&w=2070&auto=format&fit=crop');">
+                    <span class="price-tag">🏔️ from $1640</span>
+                </div>
+                <div class="card-info">
+                    <h3>Banff</h3>
+                    <div class="location"><i class="fas fa-map-pin"></i> Canada</div>
+                    <p>Emerald lakes, wildlife, and the Rocky trail.</p>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <!-- services / why choose us -->
+    <section class="services">
+        <div class="section-header">
+            <h2>why travel with <strong>us</strong></h2>
+            <p>effortless planning, authentic experiences</p>
+        </div>
+        <div class="services-grid">
+            <div class="service-item">
+                <i class="fas fa-umbrella-beach"></i>
+                <h4>curated stays</h4>
+                <p>boutique hotels & unique local homes</p>
+            </div>
+            <div class="service-item">
+                <i class="fas fa-route"></i>
+                <h4>smart itineraries</h4>
+                <p>flexible plans, off-the-beaten-path gems</p>
+            </div>
+            <div class="service-item">
+                <i class="fas fa-headset"></i>
+                <h4>24/7 support</h4>
+                <p>real humans, real fast, anywhere</p>
+            </div>
+            <div class="service-item">
+                <i class="fas fa-leaf"></i>
+                <h4>eco-conscious</h4>
+                <p>carbon offset & community first</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- newsletter section -->
+    <div class="newsletter">
+        <h3><strong>wanderlust</strong> in your inbox</h3>
+        <p style="margin: 0.5rem 0 0; opacity: 0.9;">get early access to deals + travel inspiration</p>
+        <div class="newsletter-form">
+            <input type="email" placeholder="your.email@example.com" aria-label="email">
+            <button type="submit">subscribe <i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <!-- footer -->
+    <footer class="footer">
+        <div class="footer-grid">
+            <div class="footer-col">
+                <h4 style="color: #ffbc6c; margin-bottom: 1rem;">WanderLens</h4>
+                <p>Travel deeper, laugh louder, and collect moments not things.</p>
+                <div class="social">
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#"><i class="fab fa-x-twitter"></i></a>
+                    <a href="#"><i class="fab fa-pinterest"></i></a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4 style="color: #ffbc6c; margin-bottom: 1rem;">explore</h4>
+                <ul style="list-style: none;">
+                    <li style="margin-bottom: 0.5rem;"><a href="#" style="color:#ccdde9; text-decoration: none;">Europe</a></li>
+                    <li style="margin-bottom: 0.5rem;"><a href="#" style="color:#ccdde9; text-decoration: none;">Asia</a></li>
+                    <li style="margin-bottom: 0.5rem;"><a href="#" style="color:#ccdde9; text-decoration: none;">Americas</a></li>
+                    <li style="margin-bottom: 0.5rem;"><a href="#" style="color:#ccdde9; text-decoration: none;">Oceania</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4 style="color: #ffbc6c; margin-bottom: 1rem;">company</h4>
+                <ul style="list-style: none;">
+                    <li style="margin-bottom: 0.5rem;"><a href="#" style="color:#ccdde9; text-decoration: none;">about us</a></li>
+                    <li style="margin-bottom: 0.5rem;"><a href="#" style="color:#ccdde9; text-decoration: none;">travel blog</a></li>
+                    <li style="margin-bottom: 0.5rem;"><a href="#" style="color:#ccdde9; text-decoration: none;">careers</a></li>
+                    <li style="margin-bottom: 0.5rem;"><a href="#" style="color:#ccdde9; text-decoration: none;">privacy</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4 style="color: #ffbc6c; margin-bottom: 1rem;">contact</h4>
+                <p><i class="fas fa-phone-alt"></i> +1 (800) 224-7965</p>
+                <p><i class="fas fa-envelope"></i> hello@wanderlens.travel</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2025 WanderLens – immersive travel & tourism. All rights reserved.</p>
+            <p style="margin-top: 0.5rem; font-size: 0.8rem;">📸 background video: Coverr / waves (free)</p>
+        </div>
+    </footer>
+
+    <!-- optional smooth scroll / dummy interaction -->
+    <script>
+        // just a tiny placebo to make the CTA button say hello :)
+        document.querySelector('.cta-btn').addEventListener('click', function() {
+            alert("✈️ Let's find your dream destination!");
+        });
+        document.querySelector('.newsletter-form button').addEventListener('click', function(e) {
+            e.preventDefault();
+            alert('📩 Thanks for subscribing (demo).');
+        });
+    </script>
+</body>
+</html>
